@@ -123,106 +123,113 @@ export const LoginView: React.FC<LoginProps> = ({
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-[#eaf4ee] via-[#f4f7f2] to-[#d4eadc] p-4">
-      <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl sm:p-8">
-        <button
-          type="button"
-          onClick={onBack}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#f4f7f2] text-[#0d4935] transition hover:bg-[#eaf4ee]"
-        >
-          <ArrowLeft className="h-5 w-5" />
-        </button>
-
-        <div className="mt-2 text-center">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-[#176b4d] via-[#15a471] to-[#0d4935] p-4">
+      <div className="relative w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl">
+        <div className="bg-gradient-to-b from-[#eaf4ee] to-white px-6 pb-4 pt-5 text-center">
+          <button
+            type="button"
+            onClick={onBack}
+            className="absolute left-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/90 text-[#0d4935] shadow-sm transition hover:bg-[#eaf4ee]"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </button>
+          <div className="mx-auto mb-2 inline-flex items-center gap-1.5 rounded-full bg-[#176b4d]/10 px-3 py-1 text-xs font-bold text-[#176b4d]">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            Secure Commuter Login
+          </div>
           <img
             src="/assets/larga-naga-logo.png"
             alt="LargaNaga"
             className="mx-auto h-24 w-auto object-contain"
           />
-          <h2 className="text-xl font-extrabold text-[#17211b]">Welcome Back</h2>
+          <h2 className="mt-1 text-2xl font-extrabold text-[#17211b]">Welcome Back</h2>
           <p className="text-xs font-medium text-[#657069]">
-            Making Every Ride Easier and Safe
+            Log in to plan rides, save trips, and track your Naga City commute
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div>
-            <label className="mb-1 block text-xs font-bold text-[#0d4935]">
-              Email or Mobile Number
-            </label>
-            <input
-              type="text"
-              value={identifier}
-              onChange={(e) => setIdentifier(e.target.value)}
-              placeholder="Jayjo@jawjaw.com or 09123456789"
-              required
-              className="w-full rounded-xl border border-[#d4eadc] bg-[#f4f7f2] px-4 py-3 text-sm text-[#17211b] outline-none focus:border-[#16a471] focus:bg-white"
-            />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-xs font-bold text-[#0d4935]">
-              Password
-            </label>
-            <div className="relative">
+        <div className="p-6 sm:p-7">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="mb-1 block text-xs font-bold text-[#0d4935]">
+                Email or Mobile Number
+              </label>
               <input
-                type={showPass ? 'text' : 'password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter password"
+                type="text"
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                placeholder="Jayjo@jawjaw.com or 09123456789"
                 required
-                className="w-full rounded-xl border border-[#d4eadc] bg-[#f4f7f2] px-4 py-3 pr-11 text-sm text-[#17211b] outline-none focus:border-[#16a471] focus:bg-white"
+                className="w-full rounded-xl border border-[#d4eadc] bg-[#f4f7f2] px-4 py-3 text-sm text-[#17211b] outline-none focus:border-[#16a471] focus:bg-white"
               />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-bold text-[#0d4935]">
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  type={showPass ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter password"
+                  required
+                  className="w-full rounded-xl border border-[#d4eadc] bg-[#f4f7f2] px-4 py-3 pr-11 text-sm text-[#17211b] outline-none focus:border-[#16a471] focus:bg-white"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPass((v) => !v)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#657069]"
+                  aria-label={showPass ? 'Hide password' : 'Show password'}
+                >
+                  {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+
+            {error && (
+              <div className="rounded-xl bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#16a471] py-3.5 text-sm font-bold text-white shadow-lg shadow-[#16a471]/25 transition hover:bg-[#176b4d]"
+            >
+              <span>Log In</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </form>
+
+          <div className="mt-4 rounded-2xl border border-dashed border-[#a9d5ba] bg-[#eaf4ee]/60 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-xs text-[#0d4935]">
+                <span className="font-bold">Demo Account:</span> Jayjo@jawjaw.com / jayjay123
+              </div>
               <button
                 type="button"
-                onClick={() => setShowPass((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#657069]"
+                onClick={fillDemo}
+                className="inline-flex items-center gap-1 rounded-lg bg-[#176b4d] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#0d4935]"
               >
-                {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                <Sparkles className="h-3 w-3" />
+                Fill
               </button>
             </div>
           </div>
 
-          {error && (
-            <div className="rounded-xl bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
-              {error}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            className="w-full rounded-2xl bg-[#16a471] py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-[#176b4d]"
-          >
-            Click to Continue
-          </button>
-        </form>
-
-        <div className="mt-4 rounded-2xl border border-dashed border-[#a9d5ba] bg-[#eaf4ee]/60 p-3">
-          <div className="flex items-center justify-between gap-2">
-            <div className="text-xs text-[#0d4935]">
-              <span className="font-bold">Demo Account:</span> Jayjo@jawjaw.com / jayjay123
-            </div>
+          <p className="mt-5 text-center text-xs text-[#657069]">
+            Don&apos;t have an account?{' '}
             <button
               type="button"
-              onClick={fillDemo}
-              className="inline-flex items-center gap-1 rounded-lg bg-[#176b4d] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#0d4935]"
+              onClick={onGoSignup}
+              className="font-bold text-[#176b4d] hover:underline"
             >
-              <Sparkles className="h-3 w-3" />
-              Fill
+              Create Account
             </button>
-          </div>
+          </p>
         </div>
-
-        <p className="mt-5 text-center text-xs text-[#657069]">
-          Don’t have an account?{' '}
-          <button
-            type="button"
-            onClick={onGoSignup}
-            className="font-bold text-[#176b4d] hover:underline"
-          >
-            Create Account
-          </button>
-        </p>
       </div>
     </div>
   );

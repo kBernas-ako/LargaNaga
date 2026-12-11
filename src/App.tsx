@@ -467,6 +467,30 @@ export function App() {
         </div>
       )}
 
+      {/* Logged-in banner */}
+      {screen === 'planner' && !user.isGuest && (
+        <div className="mx-auto mt-4 w-full max-w-7xl px-4 sm:px-6">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#d4eadc] bg-[#eaf4ee] px-4 py-3">
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#16a471] text-xs font-extrabold text-white">
+                {user.firstName?.[0]}{user.lastName?.[0]}
+              </div>
+              <div>
+                <div className="text-sm font-extrabold text-[#0d4935]">Welcome back, {user.firstName}!</div>
+                <div className="text-[11px] text-[#657069]">Your {user.passengerType.toLowerCase()} fare profile is active for Naga City trips.</div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setScreen('profile')}
+              className="hidden rounded-xl bg-white px-3 py-2 text-xs font-bold text-[#176b4d] shadow-sm hover:bg-[#f4f7f2] sm:inline-flex"
+            >
+              View Profile
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Main Responsive Split Layout: Left Panel (Flow) + Right Panel (Naga City Map) */}
       <main className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-5 p-4 sm:p-6 lg:grid-cols-12">
         {/* Left Interaction Column */}
