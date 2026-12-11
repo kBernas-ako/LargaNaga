@@ -369,7 +369,26 @@ export function App() {
   };
 
   // Auth / Welcome screens
-  if (!user || screen === 'welcome') {
+  if (!user) {
+    if (screen === 'login') {
+      return (
+        <LoginView
+          onBack={() => setScreen('welcome')}
+          onSuccess={handleAuthenticate}
+          onGoSignup={() => setScreen('signup')}
+        />
+      );
+    }
+
+    if (screen === 'signup') {
+      return (
+        <SignupView
+          onBack={() => setScreen('welcome')}
+          onComplete={handleAuthenticate}
+        />
+      );
+    }
+
     return (
       <WelcomeView
         tagline={t.tagline}
@@ -377,25 +396,6 @@ export function App() {
         onContinueGuest={() => handleAuthenticate(GUEST_USER)}
         onGoLogin={() => setScreen('login')}
         onGoSignup={() => setScreen('signup')}
-      />
-    );
-  }
-
-  if (screen === 'login') {
-    return (
-      <LoginView
-        onBack={() => setScreen('welcome')}
-        onSuccess={handleAuthenticate}
-        onGoSignup={() => setScreen('signup')}
-      />
-    );
-  }
-
-  if (screen === 'signup') {
-    return (
-      <SignupView
-        onBack={() => setScreen('welcome')}
-        onComplete={handleAuthenticate}
       />
     );
   }
