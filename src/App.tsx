@@ -53,18 +53,19 @@ import {
 } from './types';
 import { calculateNagaRoutes, haversineDistanceKm } from './utils/routing';
 import {
+  accountEmailExists,
   getGoogleMapsApiKey,
   GUEST_USER,
   loadSavedTrips,
   loadTickets,
   loadTripHistory,
   loadUser,
-  saveAccount,
   saveSavedTrips,
   saveTickets,
   saveTripHistory,
   saveUser,
   setGoogleMapsApiKey,
+  updateAccountProfile,
 } from './utils/storage';
 
 const PASSENGER_CARDS: {
@@ -217,13 +218,19 @@ export function App() {
     setLocationModalOpen(true);
   };
 
-  const handleUpdateUser = (updated: UserProfile) => {
+  const handleUpdateUser = (updated: UserProfile): boolean => {
+    const previousEmail = user?.email;
+    if (!updated.isGuest && accountEmailExists(updated.email, updated.id)) {
+      showToast('That email is already used by another account.');
+      return false;
+    }
     setUser(updated);
     saveUser(updated);
     if (!updated.isGuest) {
-      saveAccount({ profile: updated, password: 'jayjay123' });
+      updateAccountProfile(updated, previousEmail);
     }
     setPassengerType(updated.passengerType);
+    return true;
   };
 
   const handleGpsPermission = (mode: 'always' | 'once' | 'deny') => {
@@ -1006,9 +1013,11 @@ export function App() {
               user={user}
               onBack={() => setScreen('profile')}
               onSave={(updated) => {
-                handleUpdateUser(updated);
-                showToast('Profile information saved!');
-                setScreen('profile');
+                const ok = handleUpdateUser(updated);
+                if (ok) {
+                  showToast('Profile information saved!');
+                  setScreen('profile');
+                }
               }}
             />
           )}
@@ -1043,9 +1052,10 @@ export function App() {
               user={user}
               onBack={() => setScreen('profile')}
               onSave={(updated) => {
-                handleUpdateUser(updated);
-                showToast('Notification preferences updated!');
-                setScreen('profile');
+                if (handleUpdateUser(updated)) {
+                  showToast('Notification preferences updated!');
+                  setScreen('profile');
+                }
               }}
             />
           )}
@@ -1055,9 +1065,10 @@ export function App() {
               current={user.language}
               onBack={() => setScreen('profile')}
               onSelect={(lang) => {
-                handleUpdateUser({ ...user, language: lang });
-                showToast('Language updated!');
-                setScreen('profile');
+                if (handleUpdateUser({ ...user, language: lang })) {
+                  showToast('Language updated!');
+                  setScreen('profile');
+                }
               }}
             />
           )}

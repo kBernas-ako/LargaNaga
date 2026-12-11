@@ -11,8 +11,9 @@ import {
   UserCheck,
 } from 'lucide-react';
 import {
+  accountEmailExists,
+  authenticateAccount,
   DEFAULT_USER,
-  loadAccounts,
   saveAccount,
 } from '../utils/storage';
 import { PassengerType, UserProfile } from '../types';
@@ -107,14 +108,7 @@ export const LoginView: React.FC<LoginProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    const accounts = loadAccounts();
-    const clean = identifier.trim().toLowerCase();
-    const match = accounts.find(
-      (a) =>
-        (a.profile.email.toLowerCase() === clean ||
-          a.profile.phone === identifier.trim()) &&
-        a.password === password
-    );
+    const match = authenticateAccount(identifier, password);
     if (!match) {
       setError('Invalid email/mobile or password. Try the demo credentials below.');
       return;
@@ -260,6 +254,7 @@ export const SignupView: React.FC<SignupProps> = ({ onBack, onComplete }) => {
   const [idPreview, setIdPreview] = useState<string | null>(null);
   const [idName, setIdName] = useState<string>('');
   const [createdUser, setCreatedUser] = useState<UserProfile | null>(null);
+  const [signupError, setSignupError] = useState('');
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -270,12 +265,30 @@ export const SignupView: React.FC<SignupProps> = ({ onBack, onComplete }) => {
     reader.readAsDataURL(file);
   };
 
+  const handleStep1Submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSignupError('');
+    const cleanEmail = email.trim().toLowerCase();
+    if (accountEmailExists(cleanEmail)) {
+      setSignupError('An account with this email already exists. Please log in instead.');
+      return;
+    }
+    setStep(2);
+  };
+
   const finishSignup = () => {
+    setSignupError('');
+    const cleanEmail = email.trim().toLowerCase();
+    if (accountEmailExists(cleanEmail)) {
+      setSignupError('An account with this email already exists. Please log in instead.');
+      setStep(1);
+      return;
+    }
     const profile: UserProfile = {
       id: `user-${Date.now()}`,
       firstName: firstName.trim() || 'Jepoy',
       lastName: lastName.trim() || 'Dizon',
-      email: email.trim() || `commuter${Date.now()}@larganaga.ph`,
+      email: cleanEmail || `commuter${Date.now()}@larganaga.ph`,
       phone: phone.trim() || '09123456789',
       address: address.trim() || 'Centro, Naga City',
       dateOfBirth: '2008-06-07',
@@ -333,10 +346,7 @@ export const SignupView: React.FC<SignupProps> = ({ onBack, onComplete }) => {
 
         {step === 1 && (
           <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setStep(2);
-            }}
+            onSubmit={handleStep1Submit}
             className="mt-4 space-y-3"
           >
             <h2 className="text-lg font-extrabold text-[#17211b]">Create Your Account</h2>
@@ -395,6 +405,11 @@ export const SignupView: React.FC<SignupProps> = ({ onBack, onComplete }) => {
                 className="w-full rounded-xl border border-[#d4eadc] bg-[#f4f7f2] px-3 py-2.5 text-sm outline-none focus:border-[#16a471] focus:bg-white"
               />
             </div>
+            {signupError && (
+              <div className="rounded-xl bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+                {signupError}
+              </div>
+            )}
             <button
               type="submit"
               className="mt-2 w-full rounded-2xl bg-[#16a471] py-3.5 text-sm font-bold text-white shadow-md hover:bg-[#176b4d]"

@@ -82,6 +82,10 @@ export function loadAccounts(): StoredAccount[] {
   }
 }
 
+export function saveAccounts(accounts: StoredAccount[]): void {
+  localStorage.setItem(KEYS.ACCOUNTS, JSON.stringify(accounts));
+}
+
 export function saveAccount(account: StoredAccount): void {
   const accounts = loadAccounts();
   const idx = accounts.findIndex(
@@ -92,7 +96,49 @@ export function saveAccount(account: StoredAccount): void {
   } else {
     accounts.push(account);
   }
-  localStorage.setItem(KEYS.ACCOUNTS, JSON.stringify(accounts));
+  saveAccounts(accounts);
+}
+
+export function findAccountByIdentifier(identifier: string): StoredAccount | undefined {
+  const clean = identifier.trim().toLowerCase();
+  const phoneClean = identifier.trim();
+  return loadAccounts().find(
+    (a) =>
+      a.profile.email.toLowerCase() === clean ||
+      a.profile.phone.trim() === phoneClean
+  );
+}
+
+export function authenticateAccount(identifier: string, password: string): StoredAccount | null {
+  const account = findAccountByIdentifier(identifier);
+  if (!account) return null;
+  return account.password === password ? account : null;
+}
+
+export function accountEmailExists(email: string, excludeId?: string): boolean {
+  const clean = email.trim().toLowerCase();
+  return loadAccounts().some(
+    (a) => a.profile.email.toLowerCase() === clean && a.profile.id !== excludeId
+  );
+}
+
+export function updateAccountProfile(updated: UserProfile, previousEmail?: string): void {
+  const accounts = loadAccounts();
+  const prev = (previousEmail || updated.email).trim().toLowerCase();
+  const idx = accounts.findIndex(
+    (a) => a.profile.id === updated.id || a.profile.email.toLowerCase() === prev
+  );
+  if (idx >= 0) {
+    accounts[idx] = { ...accounts[idx], profile: updated };
+    // If email changed, remove any duplicate stale record for the new email with different id
+    const deduped = accounts.filter(
+      (a, i) => !(i !== idx && a.profile.email.toLowerCase() === updated.email.toLowerCase() && a.profile.id === updated.id)
+    );
+    saveAccounts(deduped);
+  } else {
+    accounts.push({ profile: updated, password: '' });
+    saveAccounts(accounts);
+  }
 }
 
 export function loadSavedTrips(): SavedTrip[] {
